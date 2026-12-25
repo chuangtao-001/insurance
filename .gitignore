@@ -1,0 +1,28 @@
+# 环境变量与密钥
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Node.js / 前端构建产物
+node_modules/
+dist/
+*.tsbuildinfo
+
+# IDE
+.idea/
+.vscode/
+
+# WorkBuddy 本地数据
+.workbuddy/
+
+# 日志与系统文件
+*.log
+.DS_Store
+Thumbs.db
