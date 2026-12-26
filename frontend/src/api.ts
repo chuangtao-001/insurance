@@ -2,8 +2,13 @@ import type {
   AuthSession,
   ChatHistory,
   ChatThread,
+  CreateOrderPayload,
   InsuranceCategory,
+  InsuranceOrder,
+  InsurancePlan,
+  PayOrderResult,
   PlanInterrupt,
+  Policy,
   Product,
 } from './types';
 import { clearSession, getToken } from './auth';
@@ -143,10 +148,84 @@ export function markPlanItemInsured(
   );
 }
 
-export function getInsurancePlan(userId: number, planId: string): Promise<unknown> {
-  return authorizedBusinessRequest<unknown>(
+export function getInsurancePlan(userId: number, planId: string): Promise<InsurancePlan> {
+  return authorizedBusinessRequest<InsurancePlan>(
     `/insurance-plans/${encodeURIComponent(planId)}`,
     userId,
+  );
+}
+
+export function getCurrentInsurancePlan(userId: number): Promise<InsurancePlan> {
+  return authorizedBusinessRequest<InsurancePlan>('/insurance-plans/current', userId);
+}
+
+export function listInsurancePlans(userId: number): Promise<{ items: InsurancePlan[] }> {
+  return authorizedBusinessRequest<{ items: InsurancePlan[] }>('/insurance-plans', userId);
+}
+
+export function saveCurrentInsurancePlan(
+  userId: number,
+  payload: Record<string, unknown>,
+): Promise<InsurancePlan> {
+  return authorizedBusinessRequest<InsurancePlan>('/insurance-plans/current', userId, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function listPolicies(
+  userId: number,
+  status: 'active' | 'all' | 'pending' | 'expired' | 'terminated' = 'all',
+): Promise<Policy[]> {
+  const result = await authorizedBusinessRequest<{ items: Policy[] }>(
+    `/policies?status=${encodeURIComponent(status)}`,
+    userId,
+  );
+  return result.items;
+}
+
+export function getPolicy(userId: number, policyId: string): Promise<Policy> {
+  return authorizedBusinessRequest<Policy>(
+    `/policies/${encodeURIComponent(policyId)}`,
+    userId,
+  );
+}
+
+export function createOrder(
+  userId: number,
+  payload: CreateOrderPayload,
+): Promise<InsuranceOrder> {
+  return authorizedBusinessRequest<InsuranceOrder>('/orders', userId, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function listOrders(userId: number): Promise<InsuranceOrder[]> {
+  const result = await authorizedBusinessRequest<{ items: InsuranceOrder[] }>('/orders', userId);
+  return result.items;
+}
+
+export function payOrder(
+  userId: number,
+  orderId: string,
+  paymentMethod: string,
+): Promise<PayOrderResult> {
+  return authorizedBusinessRequest<PayOrderResult>(
+    `/orders/${encodeURIComponent(orderId)}/pay`,
+    userId,
+    {
+      method: 'POST',
+      body: JSON.stringify({ payment_method: paymentMethod }),
+    },
+  );
+}
+
+export function cancelOrder(userId: number, orderId: string): Promise<InsuranceOrder> {
+  return authorizedBusinessRequest<InsuranceOrder>(
+    `/orders/${encodeURIComponent(orderId)}/cancel`,
+    userId,
+    { method: 'POST' },
   );
 }
 

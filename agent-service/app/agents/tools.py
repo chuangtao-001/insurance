@@ -5,13 +5,17 @@ from langgraph.prebuilt import ToolRuntime
 from langgraph.config import get_stream_writer
 from fastapi.encoders import jsonable_encoder
 from langgraph.types import interrupt
+from sqlalchemy import select
 
 from app.infra.database import AsyncSessionFactory
+from app.modules.insurance_plan.schemas import InsurancePlanUpsertRequest, PlanItemInput
+from app.modules.insurance_plan.service import InsurancePlanService
 from app.modules.product.models import Product
 from app.modules.product.service import ProductService
 from app.rag.models import ParentChunk
-from app.agents.schemas import InsuranceAgentContext
 from app.agents.decisions import decide_plan_save
+from app.agents.plan_utils import normalize_plan_payload, resolve_product, safe_decimal
+from app.agents.schemas import InsuranceAgentContext
 
 
 @tool
@@ -112,6 +116,125 @@ async def retrieve_insurance_clause(
     return results
 
 
+async def _persist_plan(user_id: int, plan: dict) -> dict:
+    """把用户确认后的方案落库，并整理出前端产品卡片所需的附加信息"""
+
+    normalized = normalize_plan_payload(plan)
+    if not normalized["raw_items"]:
+        return {"saved": False, "message": "方案中没有可投保的产品项，未保存"}
+
+    # 只允许保存上架产品（查询放在独立 session，避免提前开启事务）
+    async with AsyncSessionFactory() as catalog_session:
+        products = list(
+            (
+                await catalog_session.scalars(
+                    select(Product).where(Product.status == "active").order_by(Product.id.asc())
+                )
+            ).all()
+        )
+
+    # 方案项输入
+    item_inputs: list[PlanItemInput] = []
+    seen_product_ids: set[int] = set()
+    for index, raw_item in enumerate(normalized["raw_items"], start=1):
+        product = resolve_product(raw_item, products)
+        if product is None or product.id in seen_product_ids:
+            continue
+        seen_product_ids.add(product.id)
+        budget = safe_decimal(
+            raw_item.get("annual_premium_budget")
+            or raw_item.get("premium_budget")
+            or raw_item.get("premium")
+            or raw_item.get("budget")
+        )
+        reason = (
+            raw_item.get("recommendation_reason")
+            or raw_item.get("reason")
+            or raw_item.get("description")
+        )
+        priority_raw = raw_item.get("priority")
+        try:
+            priority = max(1, int(priority_raw)) if priority_raw is not None else index
+        except (TypeError, ValueError):
+            priority = index
+        item_inputs.append(
+            PlanItemInput(
+                product_id=product.id,
+                category=product.category,
+                priority=priority,
+                recommendation_reason=str(reason)[:500] if reason else None,
+                annual_premium_budget=budget,
+            )
+        )
+
+    if not item_inputs:
+        return {
+            "saved": False,
+            "message": "方案中的产品未能在商城中匹配到上架产品，未保存，请确认产品名称或产品ID",
+        }
+
+    request = InsurancePlanUpsertRequest(
+        plan_name=normalized["plan_name"],
+        summary=normalized["summary"],
+        budget_note=normalized["budget_note"],
+        insured_profile=normalized["insured_profile"]
+        if isinstance(normalized["insured_profile"], dict)
+        else {},
+        annual_premium_budget=normalized["annual_premium_budget"],
+        items=item_inputs,
+    )
+    async with AsyncSessionFactory() as session:
+        saved = await InsurancePlanService(session).upsert_current(user_id, request)
+
+    products_payload = []
+    for item in saved.items:
+        product = item.product
+        products_payload.append(
+            {
+                "id": str(item.id),
+                "plan_id": str(saved.id),
+                "plan_name": saved.plan_name,
+                "product_id": item.product_id,
+                "name": product.name,
+                "category": product.category,
+                "image_url": product.image_url,
+                "description": product.description,
+                "min_premium": str(product.min_premium) if product.min_premium is not None else None,
+                "annual_premium_budget": (
+                    str(item.annual_premium_budget)
+                    if item.annual_premium_budget is not None
+                    else (str(product.min_premium) if product.min_premium is not None else None)
+                ),
+                "target_group": product.target_group,
+                "highlights": product.highlights,
+                "recommendation_reason": item.recommendation_reason,
+                "status": item.status,
+            }
+        )
+
+    return {
+        "saved": True,
+        "plan_id": str(saved.id),
+        "plan_name": saved.plan_name,
+        "status": saved.status,
+        "version": saved.version,
+        "items": [
+            {
+                "item_id": str(item.id),
+                "product_id": item.product_id,
+                "product_name": item.product.name,
+                "status": item.status,
+                "annual_premium_budget": str(item.annual_premium_budget)
+                if item.annual_premium_budget is not None
+                else None,
+            }
+            for item in saved.items
+        ],
+        "products_payload": products_payload,
+        "message": f"保险方案「{saved.plan_name}」保存成功，共 {len(saved.items)} 个产品，可在页面点击“去投保”完成投保支付",
+    }
+
+
 @tool
 async def save_insurance_plan(
     plan: dict,
@@ -120,10 +243,13 @@ async def save_insurance_plan(
     """在用户确认后，保存当前保险推荐方案。
 
     该工具会先把方案交给用户确认（通过 interrupt 中断流程），
-    用户确认后再执行保存。属于有业务影响的操作，不能仅凭模型判断直接保存。
+    用户确认后再落库到 insurance_plans / insurance_plan_items，并向前端推送产品卡片（带方案项 ID，可直接去投保）。
 
     Args:
-        plan: 保险推荐方案，包含方案名称、摘要、被保人画像以及方案项列表等信息。
+        plan: 保险推荐方案，包含方案名称(plan_name)、摘要(summary)、预算说明(budget_note)、
+              年缴预算(annual_premium_budget)、被保人画像(insured_profile)以及方案项列表(items)。
+              items 每项包含 product_id 或产品名称(product_name)、投保理由(recommendation_reason)、
+              年缴预算参考(annual_premium_budget)。
     """
 
     # 1.中断执行，把方案发给用户确认
@@ -135,9 +261,31 @@ async def save_insurance_plan(
         }
     )
 
-    # 2.根据用户决策返回保存结果（抽成纯函数，便于单测）
-    # 说明：保险方案的持久化由 biz-service 的 `/api/v1/insurance-plans/current` 接口负责，
-    # 当前 agent-service 未接入该业务服务，因此这里暂以回传方案 + 用户id 作为落地结果，
-    # 待 biz-service 接入后再替换为真正的落库调用（保持与原有逻辑兼容）。
+    # 2.用户未确认：不写库，直接返回取消结果
     user_id = runtime.context.user_id
-    return decide_plan_save(decision, user_id, plan)
+    if not decision or decision.get("action") != "approve":
+        return decide_plan_save(decision, user_id, plan)
+    if not user_id:
+        return {"saved": False, "message": "缺少用户信息，无法保存保险方案"}
+
+    # 3.用户确认：落库（复用保险方案服务）+ 推送产品卡片
+    result = await _persist_plan(user_id, plan)
+    if not result.get("saved"):
+        return result
+
+    stream_writer = get_stream_writer()
+    stream_writer(
+        {
+            "type": "additional_info",
+            "data": {"plan_items": result["products_payload"]},
+        }
+    )
+    return {
+        "saved": True,
+        "plan_id": result["plan_id"],
+        "plan_name": result["plan_name"],
+        "status": result["status"],
+        "version": result["version"],
+        "items": result["items"],
+        "message": result["message"],
+    }

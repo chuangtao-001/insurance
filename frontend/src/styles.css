@@ -1993,6 +1993,369 @@ a {
   justify-content: flex-end;
 }
 
+.apply-loading {
+  display: flex;
+  justify-content: center;
+  padding: 60px 0;
+}
+
+.apply-section {
+  display: grid;
+  gap: 16px;
+}
+
+.apply-descriptions .ant-descriptions-item-label {
+  color: var(--ink-500);
+  white-space: nowrap;
+}
+
+.apply-form-row {
+  display: grid;
+  gap: 6px;
+}
+
+.apply-form-row > label {
+  color: var(--ink-700);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.apply-form-grid {
+  display: grid;
+  gap: 14px 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.apply-premium-card {
+  align-items: center;
+  background: #fff;
+  border: 1px dashed #b9dfd8;
+  border-radius: 14px;
+  display: flex;
+  gap: 18px;
+  justify-content: space-between;
+  padding: 16px 20px;
+}
+
+.apply-premium-card span {
+  color: var(--ink-500);
+  display: block;
+  font-size: 12.5px;
+}
+
+.apply-premium-card strong {
+  color: var(--brand-700);
+  font-size: 26px;
+}
+
+.apply-premium-card small {
+  color: var(--ink-400);
+  line-height: 1.6;
+  max-width: 420px;
+}
+
+.apply-notice-list {
+  color: var(--ink-700);
+  font-size: 13.5px;
+  line-height: 1.9;
+  margin: 0;
+  padding-left: 20px;
+}
+
+.apply-health-item {
+  align-items: center;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink-700);
+  display: flex;
+  font-size: 13.5px;
+  gap: 16px;
+  justify-content: space-between;
+  padding: 12px 16px;
+}
+
+.apply-policy-list {
+  display: grid;
+  gap: 12px;
+}
+
+.apply-policy-card {
+  background: #f7fbfa;
+  border: 1px solid #e0eeeb;
+  border-radius: 14px;
+  color: var(--ink-700);
+  display: grid;
+  font-size: 13px;
+  gap: 8px;
+  padding: 16px 18px;
+}
+
+.apply-policy-card > div {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+}
+
+.apply-policy-card strong {
+  color: var(--ink-900);
+  font-size: 15px;
+  margin-right: 8px;
+}
+
+.apply-policy-card span {
+  color: var(--ink-500);
+}
+
+/* ---------- 我的保单 / 投保订单 ---------- */
+
+.policies-page {
+  background: var(--bg);
+  min-height: 100vh;
+}
+
+.policies-shell {
+  display: grid;
+  gap: 18px;
+  margin: 0 auto;
+  max-width: 1120px;
+  padding: 28px 20px 56px;
+}
+
+.policies-summary {
+  align-items: center;
+  background: linear-gradient(120deg, #ffffff 55%, #f2faf8);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  gap: 20px;
+  justify-content: space-between;
+  padding: 26px 28px;
+}
+
+.policies-summary h1 {
+  color: var(--ink-900);
+  font-size: 26px;
+  margin: 6px 0 8px;
+}
+
+.policies-summary p {
+  color: var(--ink-500);
+  line-height: 1.7;
+  margin: 0;
+}
+
+.policies-summary__stats {
+  display: flex;
+  gap: 14px;
+}
+
+.policies-summary__stats > div {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: var(--brand-600);
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  min-width: 110px;
+  padding: 12px 18px;
+}
+
+.policies-summary__stats strong {
+  color: var(--ink-900);
+  font-size: 24px;
+}
+
+.policies-summary__stats span {
+  color: var(--ink-500);
+  font-size: 12px;
+}
+
+.policies-content {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: var(--shadow-xs);
+  padding: 10px 24px 24px;
+}
+
+.policies-panel {
+  display: grid;
+  gap: 16px;
+}
+
+.policies-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.policies-loading {
+  display: flex;
+  justify-content: center;
+  padding: 48px 0;
+}
+
+.policies-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+}
+
+.my-policy-card,
+.order-card {
+  background: #fbfefd;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  transition: box-shadow 0.2s;
+}
+
+.my-policy-card:hover,
+.order-card:hover {
+  box-shadow: var(--shadow-sm);
+}
+
+.my-policy-card__top,
+.order-card__top {
+  align-items: flex-start;
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+}
+
+.my-policy-card__top > div,
+.order-card__top > div {
+  display: grid;
+  gap: 4px;
+}
+
+.my-policy-card__top strong,
+.order-card__top strong {
+  color: var(--ink-900);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.my-policy-card__top span,
+.order-card__top span {
+  color: var(--ink-400);
+  font-size: 12px;
+}
+
+.my-policy-card dl,
+.order-card dl {
+  display: grid;
+  gap: 10px 14px;
+  grid-template-columns: 1fr 1fr;
+  margin: 0;
+}
+
+.my-policy-card dl > div,
+.order-card dl > div {
+  display: grid;
+  gap: 2px;
+}
+
+.my-policy-card dt,
+.order-card dt {
+  color: var(--ink-400);
+  font-size: 11.5px;
+}
+
+.my-policy-card dd,
+.order-card dd {
+  color: var(--ink-800);
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.order-list {
+  display: grid;
+  gap: 14px;
+}
+
+.policy-detail {
+  display: grid;
+  gap: 18px;
+}
+
+.policy-detail__hero {
+  align-items: center;
+  background: #f2faf8;
+  border: 1px solid #dceeea;
+  border-radius: 14px;
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+}
+
+.policy-detail__hero > span {
+  color: var(--brand-600);
+  font-size: 24px;
+}
+
+.policy-detail__hero > div {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+}
+
+.policy-detail__hero strong {
+  color: var(--ink-900);
+  font-size: 15px;
+}
+
+.policy-detail__hero small {
+  color: var(--ink-500);
+}
+
+.policy-detail__title {
+  color: var(--ink-900);
+  font-size: 14px;
+  margin: 4px 0 0;
+}
+
+.policy-detail__snapshot {
+  display: grid;
+  gap: 10px 16px;
+  grid-template-columns: 1fr 1fr;
+  margin: 0;
+}
+
+.policy-detail__snapshot > div {
+  background: #f7fbfa;
+  border: 1px solid #e4efed;
+  border-radius: 10px;
+  display: grid;
+  gap: 3px;
+  padding: 10px 12px;
+}
+
+.policy-detail__snapshot dt {
+  color: var(--ink-500);
+  font-size: 12px;
+}
+
+.policy-detail__snapshot dd {
+  color: var(--ink-900);
+  font-size: 13px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.policy-detail__empty {
+  color: var(--ink-400);
+  font-size: 13px;
+}
+
 /* ---------- 响应式 ---------- */
 
 @media (max-width: 960px) {
@@ -2256,6 +2619,35 @@ a {
 
   .application-step-body {
     padding: 18px;
+  }
+
+  .apply-form-grid,
+  .policies-summary,
+  .policy-detail__snapshot {
+    grid-template-columns: 1fr;
+  }
+
+  .apply-form-grid {
+    display: grid;
+  }
+
+  .apply-premium-card,
+  .policies-summary {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .policies-shell {
+    padding: 18px 14px 36px;
+  }
+
+  .policies-content {
+    padding: 8px 14px 18px;
+  }
+
+  .my-policy-card dl,
+  .order-card dl {
+    grid-template-columns: 1fr;
   }
 
   .auth-modal__hero {

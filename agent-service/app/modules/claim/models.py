@@ -3,35 +3,13 @@ from decimal import Decimal
 from uuid import UUID
 
 from sqlalchemy import BigInteger, DateTime, Numeric, String, Text
-from sqlalchemy.dialects.postgresql import JSONB, UUID as PG_UUID
+from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.common.models import Base, CreateAtMixin, UpdateAtMixin
+from app.common.models import Base, UpdateAtMixin
 
-
-class Policy(Base, CreateAtMixin, UpdateAtMixin):
-    """保单"""
-
-    __tablename__ = "policies"
-
-    id: Mapped[UUID] = mapped_column(PG_UUID(as_uuid=True), primary_key=True)
-    user_id: Mapped[int] = mapped_column(BigInteger)
-    product_id: Mapped[int] = mapped_column(BigInteger)
-    policy_number: Mapped[str] = mapped_column(String(60))
-    application_no: Mapped[str | None] = mapped_column(String(60))
-    status: Mapped[str] = mapped_column(String(20), default="active")
-    effective_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-    holder_name: Mapped[str | None] = mapped_column(String(120))
-    insured_name: Mapped[str | None] = mapped_column(String(120))
-    insured_id_no_masked: Mapped[str | None] = mapped_column(String(60))
-    insured_phone: Mapped[str | None] = mapped_column(String(60))
-    coverage_amount: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))
-    premium_amount: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))
-    payment_frequency: Mapped[str | None] = mapped_column(String(30))
-    beneficiary: Mapped[dict | None] = mapped_column(JSONB)
-    policy_snapshot: Mapped[dict | None] = mapped_column(JSONB)
-    coverage_snapshot: Mapped[dict | None] = mapped_column(JSONB)
+# 保单模型已迁移到 policy 模块统一维护，这里重新导出以兼容理赔模块的历史引用
+from app.modules.policy.models import Policy  # noqa: F401
 
 
 class Claim(Base, UpdateAtMixin):

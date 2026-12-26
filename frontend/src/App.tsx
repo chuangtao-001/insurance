@@ -4,6 +4,7 @@ import { AdvisorPage } from './AdvisorPage';
 import { ApplicationPage } from './ApplicationPage';
 import { clearSession, readSession, saveSession } from './auth';
 import { HomePage } from './HomePage';
+import { PoliciesPage } from './PoliciesPage';
 import type { AuthSession } from './types';
 
 function navigate(path: string) {
@@ -38,7 +39,7 @@ export default function App() {
   function logout() {
     clearSession();
     setSession(null);
-    if (path === '/advisor' || path === '/apply') navigate('/');
+    if (path === '/advisor' || path === '/apply' || path === '/policies') navigate('/');
   }
 
   function sessionExpired() {
@@ -54,6 +55,7 @@ export default function App() {
         onBack={() => navigate('/')}
         onSessionExpired={sessionExpired}
         onApplyProduct={(target) => navigate(applyPath(target))}
+        onPolicies={() => navigate('/policies')}
       />
     );
   }
@@ -64,6 +66,18 @@ export default function App() {
         session={session}
         onBack={() => navigate('/advisor')}
         onSessionExpired={sessionExpired}
+        onViewPolicies={() => navigate('/policies')}
+      />
+    );
+  }
+
+  if (path === '/policies' && session) {
+    return (
+      <PoliciesPage
+        session={session}
+        onBack={() => navigate('/')}
+        onSessionExpired={sessionExpired}
+        onConsult={() => navigate('/advisor')}
       />
     );
   }
@@ -71,10 +85,11 @@ export default function App() {
   return (
     <HomePage
       session={session}
-      initialAuthOpen={path === '/advisor' || path === '/apply'}
+      initialAuthOpen={path === '/advisor' || path === '/apply' || path === '/policies'}
       onAuthenticated={authenticated}
       onLogout={logout}
       onConsult={() => navigate('/advisor')}
+      onPolicies={() => navigate('/policies')}
     />
   );
 }

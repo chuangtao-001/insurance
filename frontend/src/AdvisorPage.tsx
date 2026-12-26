@@ -4,6 +4,7 @@ import {
   CustomerServiceOutlined,
   DeleteOutlined,
   EditOutlined,
+  FileProtectOutlined,
   MessageOutlined,
   FilePdfOutlined,
   PlusOutlined,
@@ -36,6 +37,7 @@ interface AdvisorPageProps {
   onBack: () => void;
   onSessionExpired: () => void;
   onApplyProduct: (target: ApplyProductTarget) => void;
+  onPolicies?: () => void;
 }
 
 interface ApplyProductTarget {
@@ -44,7 +46,7 @@ interface ApplyProductTarget {
   itemId: string;
 }
 
-export function AdvisorPage({ session, onBack, onSessionExpired, onApplyProduct }: AdvisorPageProps) {
+export function AdvisorPage({ session, onBack, onSessionExpired, onApplyProduct, onPolicies }: AdvisorPageProps) {
   const [threads, setThreads] = useState<ChatThread[]>([]);
   const [activeThreadId, setActiveThreadId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -333,7 +335,7 @@ export function AdvisorPage({ session, onBack, onSessionExpired, onApplyProduct 
       <header className="advisor-header">
         <div className="brand">
           <span className="brand__mark"><SafetyCertificateOutlined /></span>
-          <span><strong>安心保</strong><small>智能顾问</small></span>
+          <span><strong>乐享保</strong><small>智能顾问</small></span>
         </div>
         <div>
           <span className="user-chip">
@@ -342,6 +344,9 @@ export function AdvisorPage({ session, onBack, onSessionExpired, onApplyProduct 
             </span>
             <span className="user-name">{session.user.displayName || session.user.username}</span>
           </span>
+          {onPolicies ? (
+            <Button icon={<FileProtectOutlined />} onClick={onPolicies}>我的保单</Button>
+          ) : null}
           <Button icon={<ArrowLeftOutlined />} onClick={onBack}>返回商城</Button>
         </div>
       </header>
@@ -398,7 +403,7 @@ export function AdvisorPage({ session, onBack, onSessionExpired, onApplyProduct 
             ) : messages.length === 0 ? (
               <div className="chat-empty">
                 <span className="chat-empty__icon"><CustomerServiceOutlined /></span>
-                <h1>你好，我是安心保智能顾问</h1>
+                <h1>你好，我是乐享保智能顾问</h1>
                 <p>告诉我你的年龄、职业、预算和关注的保障类型，我会协助你梳理保险方案。</p>
               </div>
             ) : (

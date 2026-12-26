@@ -31,6 +31,7 @@ interface HomePageProps {
   onAuthenticated: (session: AuthSession) => void;
   onLogout: () => void;
   onConsult: () => void;
+  onPolicies?: () => void;
 }
 
 export function HomePage({
@@ -39,6 +40,7 @@ export function HomePage({
   onAuthenticated,
   onLogout,
   onConsult,
+  onPolicies,
 }: HomePageProps) {
   const [category, setCategory] = useState<CategoryFilter>('all');
   const [products, setProducts] = useState<Product[]>([]);
@@ -91,9 +93,9 @@ export function HomePage({
     <div className="page-shell">
       <header className="site-header">
         <div className="site-header__inner">
-          <a className="brand" href="/" aria-label="安心保首页">
+          <a className="brand" href="/" aria-label="乐享保首页">
             <span className="brand__mark"><SafetyCertificateOutlined /></span>
-            <span><strong>安心保</strong><small>保险优选平台</small></span>
+            <span><strong>乐享保</strong><small>保险优选平台</small></span>
           </a>
           <nav className="site-nav" aria-label="主导航">
             <a className="is-active" href="#products">保险产品</a>
@@ -102,6 +104,7 @@ export function HomePage({
           <div className="site-actions">
             {session ? (
               <>
+                <Button type="text" onClick={() => onPolicies?.()}>我的保单</Button>
                 <span className="user-chip">
                   <span className="user-avatar" aria-hidden="true">{displayName.slice(0, 1)}</span>
                   <span className="user-name">{displayName}</span>
@@ -126,7 +129,7 @@ export function HomePage({
             <div className="hero__content">
               <span className="hero__eyebrow">
                 <SafetyCertificateOutlined />
-                安心保 · 保险优选平台
+                乐享保 · 保险优选平台
               </span>
               <h1>选对保障，<em>更从容</em>地面对生活</h1>
               <p>汇集多家保险公司产品，按需求清晰比较，保费以实际试算结果为准。</p>

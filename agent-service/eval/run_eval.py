@@ -35,7 +35,7 @@ async def run(csv_path: str, k: int) -> dict:
     """跑评测，返回指标汇总"""
 
     rows = []
-    with open(csv_path, encoding="utf-8", newline="") as f:
+    with open(csv_path, encoding="utf-8-sig", newline="") as f:
         reader = csv.DictReader(f)
         rows = [r for r in reader if r.get("question")]
 

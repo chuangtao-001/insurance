@@ -78,7 +78,7 @@ export function AuthModal({
       <div className="auth-modal">
         <div className="auth-modal__hero">
           <span className="auth-modal__mark"><SafetyCertificateOutlined /></span>
-          <h2>欢迎来到安心保</h2>
+          <h2>欢迎来到乐享保</h2>
           <p>登录后可使用智能顾问服务，获取专属保障方案</p>
         </div>
         <div className="auth-modal__form">
